@@ -2,7 +2,6 @@
 import Layout from '../layouts/Layout.astro';
 import SiteHeaderNav from '../components/SiteHeaderNav.astro';
 import LanguageSwitch from '../components/LanguageSwitch.astro';
-import ChineseHome from '../components/ChineseHome.astro';
 import PostCard from '../components/log/PostCard.astro';
 import SocialIconRow from '../components/log/SocialIconRow.astro';
 import { getNotes } from '../lib/notes';
@@ -17,25 +16,25 @@ const postCount = notes.length;
 ---
 
 <Layout
-	title={english ? 'Yuxuan Gu | Personal Website & Blog' : '顾宇煊的个人主页'}
-	description={english ? 'Notes on computer science, math, and side projects from a CS undergraduate.' : '顾宇煊的个人主页。记录读过的论文、做过的小项目和数学笔记。'}
-	htmlClass={english ? 'home-entry' : undefined}
+	title={english ? 'Yuxuan Gu | Personal Website & Blog' : '顾宇煊的主页'}
+	description={english ? 'Notes on computer science, math, and side projects from a CS undergraduate.' : '顾宇煊的个人主页。'}
+	htmlClass="home-entry"
 >
-	{english ? (
-	<>
-	<section class="intro-screen home-snap-intro home-welcome" aria-label="Welcome">
+	<section class="intro-screen home-snap-intro home-welcome" aria-label={english ? 'Welcome' : '欢迎'}>
 		<LanguageSwitch class="home-language-toggle" />
 		<div class="home-welcome__glow" aria-hidden="true"></div>
 		<div class="home-welcome__inner">
-			<p class="home-welcome__kicker">Yuxuan’s Log</p>
-			<h1 class="home-intro-splash">Welcome to Yuxuan’s Log!</h1>
-			<p class="home-welcome__sub">
-				“If you won’t buy me KFC on Crazy Thursday, may you have to retake calculus and linear algebra.”
-				<span class="home-welcome__cite">— Deng Yu</span>
-			</p>
+			{english && <p class="home-welcome__kicker">Yuxuan’s Log</p>}
+			<h1 class="home-intro-splash">{english ? 'Welcome to Yuxuan’s Log!' : '这是我的主页'}</h1>
+			{english && (
+				<p class="home-welcome__sub">
+					“If you won’t buy me KFC on Crazy Thursday, may you have to retake calculus and linear algebra.”
+					<span class="home-welcome__cite">— Deng Yu</span>
+				</p>
+			)}
 		</div>
 		<a class="home-scroll-cue" href="#home-main">
-			<span>Scroll</span>
+			<span>{english ? 'Scroll' : '向下滑动'}</span>
 			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<path d="M12 5v14M5 12l7 7 7-7"></path>
 			</svg>
@@ -50,43 +49,43 @@ const postCount = notes.length;
 				<div class="log-hero-panel log-hero-panel--minimal">
 					<div class="log-hero-main">
 						<h1 class="log-hero-heading">
-							<span class="log-hero-hello">Hello!</span>
-							<span class="log-hero-title-line">Welcome to Yuxuan’s Log</span>
+							<span class="log-hero-hello">{english ? 'Hello!' : '顾宇煊'}</span>
+							{english && <span class="log-hero-title-line">Welcome to Yuxuan’s Log</span>}
 						</h1>
-						<p class="log-hero-lead">
-							Hi, I’m Yuxuan Gu. This is where I keep my notes on computer science and math. I often draft with AI, and I edit every piece myself. If a sentence still sounds off, that one’s on me. Thanks for stopping by.
-						</p>
+						{english && (
+							<p class="log-hero-lead">
+								Hi, I’m Yuxuan Gu. This is where I keep my notes on computer science and math. I often draft with AI, and I edit every piece myself. If a sentence still sounds off, that one’s on me. Thanks for stopping by.
+							</p>
+						)}
 						<div class="log-hero-social log-hero-social--minimal">
 							<SocialIconRow />
 						</div>
 					</div>
 
-					<aside class="log-hero-aside" aria-label="Profile">
-						<img src={imgHead.src} alt="Yuxuan Gu" class="log-hero-avatar" width={imgHead.width} height={imgHead.height} />
-						<p class="log-hero-aside-name">Yuxuan Gu</p>
-						<p class="log-hero-aside-meta">{postCount} {postCount === 1 ? 'post' : 'posts'} · CS · Math</p>
+					<aside class="log-hero-aside" aria-label={english ? 'Profile' : '个人简介'}>
+						<img src={imgHead.src} alt={english ? 'Yuxuan Gu' : '顾宇煊'} class="log-hero-avatar" width={imgHead.width} height={imgHead.height} />
+						<p class="log-hero-aside-name">{english ? 'Yuxuan Gu' : '顾宇煊'}</p>
+						<p class="log-hero-aside-meta">{english ? `${postCount} ${postCount === 1 ? 'post' : 'posts'} · CS · Math` : `${postCount} 篇文章 · 计算机 · 数学`}</p>
 					</aside>
 				</div>
 			</header>
 
 			{postCount > 0 && (
 				<div class="log-home-feed">
-					<p class="log-section-label">Recent writing</p>
-					<section class="log-post-stack" aria-label="Recent posts">
+					<p class="log-section-label">{english ? 'Recent writing' : '最近更新'}</p>
+					<section class="log-post-stack" aria-label={english ? 'Recent posts' : '近期文章'}>
 						{homePreview.map((note) => (
 							<PostCard note={note} />
 						))}
 					</section>
 
 					<p class="log-more-link">
-						<a href={localizedPath(locale, '/posts/')}>View all posts</a>
+						<a href={localizedPath(locale, '/posts/')}>{english ? 'View all posts' : '查看全部文章'}</a>
 					</p>
 				</div>
 			)}
 		</div>
 	</main>
-	</>
-	) : <ChineseHome notes={homePreview} />}
 
 	<script>
 		if (window.location.hash === '#home-main') {

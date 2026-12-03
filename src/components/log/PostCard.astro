@@ -6,34 +6,28 @@ import { formatDate, getLocale } from '../../lib/locale';
 interface Props {
 	note: NoteViewModel;
 	author?: string;
-	headingLevel?: 2 | 3;
 }
 
 const locale = getLocale(Astro.url.pathname);
 const english = locale === 'en';
-const { note, author = 'Yuxuan Gu', headingLevel = 2 } = Astro.props;
-const Heading = headingLevel === 3 ? 'h3' : 'h2';
+const { note, author = english ? 'Yuxuan Gu' : '顾宇煊' } = Astro.props;
 const dateShort = formatDate(note.date, locale);
 const minutes = estimateReadMinutes(note.summary);
 ---
 
-<article class:list={['log-post-card', !english && 'zh-post']}>
+<article class="log-post-card">
 	<a href={note.url} class="log-post-card__link">
 		<div class="log-post-card__top">
-			<Heading class="log-post-card__title">{note.title}</Heading>
-			{english && <span class="log-post-card__kind">{kindLabel(note.kind, locale)}</span>}
+			<h2 class="log-post-card__title">{note.title}</h2>
+			<span class="log-post-card__kind">{kindLabel(note.kind, locale)}</span>
 		</div>
 		<p class="log-post-card__excerpt">{note.summary}</p>
 		<p class="log-post-card__meta">
 			<time datetime={note.date.toISOString()}>{dateShort}</time>
 			<span class="log-post-card__sep" aria-hidden="true">·</span>
-			{english ? (
-				<>
-					<span>{minutes} min read</span>
-					<span class="log-post-card__sep" aria-hidden="true">·</span>
-					<span>{author}</span>
-				</>
-			) : <span>{kindLabel(note.kind, locale)}</span>}
+			<span>{english ? `${minutes} min read` : `约 ${minutes} 分钟`}</span>
+			<span class="log-post-card__sep" aria-hidden="true">·</span>
+			<span>{author}</span>
 		</p>
 	</a>
 </article>

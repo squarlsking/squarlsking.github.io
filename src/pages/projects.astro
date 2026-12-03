@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteHeaderNav from '../components/SiteHeaderNav.astro';
+import { getLocale } from '../lib/locale';
+
+const english = getLocale(Astro.url.pathname) === 'en';
+const title = english ? 'Projects' : '项目';
+---
+
+<Layout title={title + (english ? ' | Yuxuan Gu' : ' | 顾宇煊')}>
+  <main class="log-page-bg min-h-screen">
+    <div class="log-shell py-10">
+      <SiteHeaderNav current="projects" />
+      <header class="log-page-head">
+        <h1 class="log-page-title">{title}</h1>
+      </header>
+    </div>
+  </main>
+</Layout>

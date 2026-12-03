@@ -3,7 +3,7 @@ import LanguageSwitch from './LanguageSwitch.astro';
 import { getLocale, localizedPath } from '../lib/locale';
 
 interface Props {
-	current?: 'home' | 'posts' | 'archive' | 'search' | 'campus';
+	current?: 'posts' | 'projects' | 'archive' | 'search' | 'campus';
 	languageSwitch?: boolean;
 	languageHash?: string;
 }
@@ -13,7 +13,8 @@ const locale = getLocale(Astro.url.pathname);
 const english = locale === 'en';
 
 const sectionLinks = [
-	{ key: 'posts', zh: '笔记', en: 'Posts', href: '/posts/' },
+	{ key: 'posts', zh: '文章', en: 'Posts', href: '/posts/' },
+	{ key: 'projects', zh: '项目', en: 'Projects', href: '/projects/' },
 	{ key: 'archive', zh: '归档', en: 'Archive', href: '/archive/' },
 	{ key: 'search', zh: '搜索', en: 'Search', href: '/search/' },
 	{ key: 'campus', zh: '校园指南', en: 'Campus Guide', href: '/campus-life/' }
@@ -21,15 +22,10 @@ const sectionLinks = [
 ---
 
 <header class="site-header-nav log-site-header sticky top-0 z-30 border-b backdrop-blur-md" style="border-color: var(--log-card-border)">
-	<div class:list={['log-shell log-header-row flex flex-nowrap items-center gap-3 py-3.5 md:gap-4', !english && 'zh-header-row']}>
-		{!english && <a href="/" class="log-brand zh-header-brand" aria-current={current === 'home' ? 'page' : undefined}>顾宇煊</a>}
+	<div class="log-shell log-header-row flex flex-nowrap items-center gap-3 py-3.5 md:gap-4">
 		<nav class="log-primary-nav flex min-w-0 flex-1 flex-nowrap items-center gap-x-0 overflow-x-auto overscroll-x-contain" aria-label={english ? 'Main navigation' : '主导航'}>
-			{english && (
-				<>
-					<a href={localizedPath(locale, '/')} class="log-brand shrink-0">Yuxuan’s Log</a>
-					<span class="log-header-sep shrink-0" aria-hidden="true">|</span>
-				</>
-			)}
+			<a href={localizedPath(locale, '/')} class="log-brand shrink-0">{english ? 'Yuxuan’s Log' : '顾宇煊'}</a>
+			<span class="log-header-sep shrink-0" aria-hidden="true">|</span>
 			{sectionLinks.map((item) => (
 				<a href={localizedPath(locale, item.href)} class={`log-nav-link shrink-0 ${current === item.key ? 'is-active' : ''}`}>
 					{item[locale]}
