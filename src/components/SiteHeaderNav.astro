@@ -24,7 +24,7 @@ const sectionLinks = [
 <header class="site-header-nav log-site-header sticky top-0 z-30 border-b backdrop-blur-md" style="border-color: var(--log-card-border)">
 	<div class="log-shell log-header-row flex flex-nowrap items-center gap-3 py-3.5 md:gap-4">
 		<nav class="log-primary-nav flex min-w-0 flex-1 flex-nowrap items-center gap-x-0 overflow-x-auto overscroll-x-contain" aria-label={english ? 'Main navigation' : '主导航'}>
-			<a href={localizedPath(locale, '/')} class="log-brand shrink-0">{english ? 'Yuxuan’s Log' : '顾宇煊'}</a>
+			<a href={localizedPath(locale, '/')} class="log-brand shrink-0">{english ? 'Home' : '首页'}</a>
 			<span class="log-header-sep shrink-0" aria-hidden="true">|</span>
 			{sectionLinks.map((item) => (
 				<a href={localizedPath(locale, item.href)} class={`log-nav-link shrink-0 ${current === item.key ? 'is-active' : ''}`}>
