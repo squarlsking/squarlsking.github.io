@@ -48,14 +48,12 @@ const postCount = notes.length;
 			<header class="log-hero">
 				<div class="log-hero-panel log-hero-panel--minimal">
 					<div class="log-hero-main">
-						<h1 class="log-hero-heading">
-							<span class="log-hero-hello">{english ? 'Hello!' : '你好！'}</span>
-							{english && <span class="log-hero-title-line">Welcome to Shawn’s Log</span>}
+						<h1 class="log-hero-heading" lang="en">
+							<span class="log-hero-hello">Hello!</span>
+							<span class="log-hero-title-line">Welcome to Shawn’s Log</span>
 						</h1>
-						<p class="log-hero-lead">
-							{english
-								? 'Hi, I’m Yuxuan Gu. I go by Shawn. This is where I keep my notes on computer science and math. I often draft with AI, and I edit every piece myself. If a sentence still sounds off, that one’s on me. Thanks for stopping by.'
-								: '你好，我是顾宇煊，英文名 Shawn。这里放的是我学计算机和数学时写的笔记。我常用 AI 打草稿，每篇都自己改。要是还有哪句话读着不顺，那就算我的。谢谢你来逛逛。'}
+						<p class="log-hero-lead" lang="en">
+							Hi, I’m Yuxuan Gu. I go by Shawn. This is where I keep my notes on computer science and math. I often draft with AI, and I edit every piece myself. If a sentence still sounds off, that one’s on me. Thanks for stopping by.
 						</p>
 						<div class="log-hero-social log-hero-social--minimal">
 							<SocialIconRow />
