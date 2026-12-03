@@ -11,24 +11,25 @@ const yearGroups = await getNotesByYear(locale);
 ---
 
 <Layout title={english ? 'Archive | Yuxuan Gu' : '归档 | 顾宇煊'} description={english ? 'All posts grouped by year.' : '按年份整理的文章归档。'}>
+	{!english && <SiteHeaderNav current="archive" />}
 	<main class="log-page-bg min-h-screen">
-		<div class="log-shell py-10">
-			<SiteHeaderNav current="archive" />
+		<div class:list={['log-shell py-10', !english && 'zh-content-shell']}>
+			{english && <SiteHeaderNav current="archive" />}
 
 			<header class="log-page-head">
 				<h1 class="log-page-title">{english ? 'Archive' : '归档'}</h1>
-				<p class="log-page-desc">{english ? 'Browse posts by year.' : '按年份浏览文章。'}</p>
+				{english && <p class="log-page-desc">Browse posts by year.</p>}
 			</header>
 
 			<div class="log-archive">
 				{yearGroups.map((group) => (
 					<section class="log-archive-year" aria-labelledby={`y-${group.year}`}>
 						<h2 id={`y-${group.year}`} class="log-archive-year-title">
-							{group.year}
+							{english ? group.year : group.year + ' 年'}
 						</h2>
-						<div class="log-post-stack">
+						<div class:list={['log-post-stack', !english && 'zh-post-list']}>
 							{group.items.map((note) => (
-								<PostCard note={note} />
+								<PostCard note={note} headingLevel={english ? 2 : 3} />
 							))}
 						</div>
 					</section>

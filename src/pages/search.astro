@@ -8,23 +8,24 @@ import { getNotes } from '../lib/notes';
 const locale = getLocale(Astro.url.pathname);
 const english = locale === 'en';
 const notes = await getNotes(locale);
-const description = english ? 'Search posts by title, summary, or tag.' : '按标题、摘要或标签搜索文章。';
+const description = english ? 'Search posts by title, summary, or tag.' : '搜索站内笔记。';
 ---
 
 <Layout title={english ? 'Search | Yuxuan Gu' : '搜索 | 顾宇煊'} description={description}>
+  {!english && <SiteHeaderNav current="search" />}
   <main class="log-page-bg min-h-screen">
-    <div class="log-shell py-10">
-      <SiteHeaderNav current="search" />
+    <div class:list={['log-shell py-10', !english && 'zh-content-shell']}>
+      {english && <SiteHeaderNav current="search" />}
       <header class="log-page-head">
         <h1 class="log-page-title">{english ? 'Search' : '搜索'}</h1>
-        <p class="log-page-desc">{description}</p>
+        {english && <p class="log-page-desc">{description}</p>}
       </header>
       <div class="log-search-box">
         <label for="log-search-input" class="sr-only">{english ? 'Search query' : '搜索关键词'}</label>
-        <input id="log-search-input" type="search" class="log-search-input" placeholder={english ? 'Type to search…' : '输入关键词…'} autocomplete="off" spellcheck="false" />
+        <input id="log-search-input" type="search" class="log-search-input" placeholder={english ? 'Type to search…' : '搜标题、摘要或标签'} autocomplete="off" spellcheck="false" />
       </div>
-      <p id="log-search-status" class="log-search-status" role="status">{english ? 'Enter a keyword to search.' : '请输入关键词。'}</p>
-      <div class="log-post-stack">
+      <p id="log-search-status" class="log-search-status" role="status">{english ? 'Enter a keyword to search.' : ''}</p>
+      <div class:list={['log-post-stack', !english && 'zh-post-list']}>
         {notes.map((note) => (
           <div hidden data-search-text={[note.title, note.summary, ...note.tags].join(' ').toLowerCase()}>
             <PostCard note={note} />
@@ -51,13 +52,13 @@ const description = english ? 'Search posts by title, summary, or tag.' : '按�
           if (match) count++;
         }
         if (!query) {
-          status.textContent = english ? 'Enter a keyword to search.' : '请输入关键词。';
+          status.textContent = english ? 'Enter a keyword to search.' : '';
         } else if (!count) {
-          status.textContent = english ? 'No posts matched.' : '没有找到匹配的文章。';
+          status.textContent = english ? 'No posts matched.' : '没找到相关笔记。';
         } else {
           status.textContent = english
             ? `${count} ${count === 1 ? 'result' : 'results'} for “${query}”.`
-            : `找到 ${count} 篇与「${query}」匹配的文章。`;
+            : `找到 ${count} 篇笔记`;
         }
       };
       input.addEventListener('input', updateResults);

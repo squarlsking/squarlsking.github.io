@@ -6,11 +6,11 @@ import { getLocale } from '../lib/locale';
 
 const english = getLocale(Astro.url.pathname) === 'en';
 const noteData = english ? campusNotesEn : campusNotesZh;
-const pageLabel = english ? 'Page' : '页码';
+const pageLabel = english ? 'Page' : '';
 const title = english ? 'Campus Guide' : '校园指南';
 const description = english
   ? 'A guide for newer students, with an arrival checklist, lab reports, and a few things I’ve learned along the way.'
-  : '给学弟学妹的一页式手册：入学指南、一些实验报告以及我入学来的一点感悟。';
+  : '给学弟学妹留的一点资料。有入学清单、课程实验报告，还有我当 C++ 助教时记下的几个坑。';
 
 const sharedArchive = {
   href: 'https://share.weiyun.com/nhi1RJer',
@@ -52,9 +52,10 @@ for (let i = 0; i < courseReportLinks.length; i += pageSize) {
 ---
 
 <Layout title={title + (english ? ' | Yuxuan Gu' : ' | 顾宇煊')} description={description}>
+  {!english && <SiteHeaderNav current="campus" />}
   <main class="log-page-bg min-h-screen">
   <div class="mx-auto w-full max-w-[min(80rem,94vw)] px-4 py-10 md:px-6">
-    <SiteHeaderNav current="campus" />
+    {english && <SiteHeaderNav current="campus" />}
 
     <section class="glass mt-6 rounded-3xl p-6 md:p-8">
       <h1 class="gallery-heading text-3xl font-semibold text-slate-900 md:text-4xl">{title}</h1>
@@ -62,8 +63,8 @@ for (let i = 0; i < courseReportLinks.length; i += pageSize) {
 
       <div class="mt-6 grid gap-4 lg:grid-cols-[1.2fr_1fr]">
         <article class="editorial-card rounded-2xl border border-[#dfdbcf]/80 bg-white/88 p-5">
-          <h2 class="gallery-heading text-2xl font-semibold text-slate-900">{english ? 'What I’ve learned on campus' : '学校生活经验分享'}</h2>
-          <p class="mt-3 text-sm leading-6 text-slate-700">{english ? 'Classes matter, of course. But university also gives you a surprising amount of freedom, and figuring out what to do with it can be hard. I hope a few of my experiences help you decide what you want to try.' : '大学阶段当然学习也很重要，但是大学太 free 了，什么都可以做，但不知道做什么才是最好的，最优的。希望我的一些感悟可以帮助到后来人，有自己的一些想法'}</p>
+          <h2 class="gallery-heading text-2xl font-semibold text-slate-900">{english ? 'What I’ve learned on campus' : '入学与助教笔记'}</h2>
+          <p class="mt-3 text-sm leading-6 text-slate-700">{english ? 'Classes matter, of course. But university also gives you a surprising amount of freedom, and figuring out what to do with it can be hard. I hope a few of my experiences help you decide what you want to try.' : '刚入学可以先看清单。这里也放了机试报错的排查办法，以及我做 C++ 助教时写的批阅工具。'}</p>
 
           <div class="mt-4 rounded-xl border border-slate-200 bg-white/90 p-3.5">
             <div class="min-h-[15.5rem]" data-note-pages>
@@ -132,7 +133,7 @@ for (let i = 0; i < courseReportLinks.length; i += pageSize) {
             </div>
           </div>
 
-          <p class="mt-3 text-xs text-slate-500">{english ? 'The Machine Learning, Databases, and Computer Vision links go to GitHub. The rest go to Tencent Weiyun. Access code:' : '机器学习 / 数据库 / 计算机视觉是 GitHub 链接；其余课程统一指向腾讯微云。密码：'} {sharedArchive.password}</p>
+          <p class="mt-3 text-xs text-slate-500">{english ? 'The Machine Learning, Databases, and Computer Vision links go to GitHub. The rest go to Tencent Weiyun. Access code:' : '机器学习、数据库和计算机视觉的资料在 GitHub。其他资料在腾讯微云，提取码'} {sharedArchive.password}</p>
         </article>
       </div>
 

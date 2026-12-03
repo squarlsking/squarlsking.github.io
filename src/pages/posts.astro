@@ -10,18 +10,19 @@ const english = locale === 'en';
 const notes = await getNotes(locale);
 ---
 
-<Layout title={english ? 'Posts | Yuxuan Gu' : '文章 | 顾宇煊'} description={english ? 'Study notes, paper readings, and reflections.' : '学习笔记、论文阅读与个人感想。'}>
+<Layout title={english ? 'Posts | Yuxuan Gu' : '笔记 | 顾宇煊'} description={english ? 'Study notes, paper readings, and reflections.' : '读论文、做项目和学数学时写下的笔记。'}>
+	{!english && <SiteHeaderNav current="posts" />}
 	<main class="log-page-bg min-h-screen">
-		<div class="log-shell py-10">
-			<SiteHeaderNav current="posts" />
+		<div class:list={['log-shell py-10', !english && 'zh-content-shell']}>
+			{english && <SiteHeaderNav current="posts" />}
 
 			<header class="log-page-head">
-				<h1 class="log-page-title">{english ? 'Posts' : '文章'}</h1>
-				<p class="log-page-desc">{english ? 'All posts, newest first.' : '全部文章，按发布时间倒序排列。'}</p>
+				<h1 class="log-page-title">{english ? 'Posts' : '笔记'}</h1>
+				{english && <p class="log-page-desc">All posts, newest first.</p>}
 			</header>
 
 			{notes.length > 0 ? (
-				<div class="log-post-stack">
+				<div class:list={['log-post-stack', !english && 'zh-post-list']}>
 					{notes.map((note) => (
 						<PostCard note={note} />
 					))}
