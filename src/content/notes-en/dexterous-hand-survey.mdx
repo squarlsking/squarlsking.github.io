@@ -1,0 +1,197 @@
+---
+title: "Getting Oriented in Dexterous Manipulation"
+summary: "A task map from grasping to in-hand manipulation, followed by notes on seven papers, including Catch It, Dynamic Handover, CADGrasp, RMA, and Visual Dexterity."
+date: 2026-09-02
+kind: paper
+tags: ["Robotics", "Dexterous Hand", "Manipulation", "Survey"]
+featured: true
+---
+
+I spent this week reading papers on dexterous hands and used ChatGPT to help sketch a first-pass taxonomy. Here's the task map I've arrived at, followed by notes on what each paper addresses, how it approaches the problem, and what I took from it. I've included a few tentative conclusions at the end.
+
+## A map of tasks for dexterous hands
+
+Most work in this area fits somewhere in the categories below. The boundaries overlap quite a bit.
+
+### 1. Grasping
+
+- **Static grasping.** Pick up objects at rest, such as cups, boxes, or tools on a table.
+- **Dynamic grasping.** Intercept and grasp moving, falling, or airborne objects, as in *Catch It* and *DexCatch*.
+- **Grasping in clutter.** Retrieve objects among piles or other obstacles.
+- **Targeted grasping.** Pick out a specified object from a group.
+- **Functional grasping.** Choose a grasp that enables the next action, such as holding a hammer by the handle.
+- **Regrasping.** Adjust the grasp when the initial one doesn't suit the task.
+
+### 2. In-hand manipulation
+
+This is a classic dexterous-hand problem. The object stays roughly within the hand throughout the motion.
+
+- **Rotation and reorientation.** Turn the object toward a target 6D pose.
+- **Translation.** Move it relative to the palm or fingers.
+- **Finger gaiting.** Change which fingers are in contact as you move the object, a bit like spinning a pen.
+- **Pivoting, rolling, and sliding.** Use finer contact motions, such as lining up a key with a lock.
+
+### 3. Dexterous and contact-rich manipulation
+
+This broader category includes tasks where an object can move in and out of the hand, contacts keep changing, and force control often matters. Examples include opening doors and drawers, unscrewing bottle caps, turning knobs, plugging and unplugging connectors, pressing buttons, doing peg-in-hole insertion, inserting keys, and using scissors.
+
+### 4. Other common directions
+
+| Direction | Typical tasks | What makes it hard |
+| --- | --- | --- |
+| **Tool use** | Hammers, screwdrivers, knives, spoons, pens, and scissors | The grasp has to support how the tool will be used. |
+| **Handover, throwing, and catching** | Human–robot and robot–robot handoffs, tosses, and catches | Timing and coordination while the objects are moving. |
+| **Bimanual manipulation** | Carrying with two hands, holding a part steady with one hand while the other works, and two-handed assembly | Coordination across hands. |
+| **Deformable object manipulation** | Cloth, rope, soft bags, and food | The state is high-dimensional and hard to observe. |
+| **Assembly and precision manipulation** | Pins, parts, connectors, screws, and Lego | Many industrial tasks require tight tolerances. |
+
+## Seven papers from this week's reading
+
+<figure class="note-figure-single">
+  <img src="/images/notes/dexterous-hand-survey/fig01-overview.gif" alt="A montage of the seven papers in reading order" loading="lazy" />
+  <figcaption>Figure 1. This week's reading in the order I went through it.</figcaption>
+</figure>
+
+A few distinctions help when comparing the papers. Paper 3 uses a two-finger parallel-jaw gripper. Papers 1 and 2 both involve throwing and catching, but paper 1 uses a mobile base and a high-DoF hand to catch an airborne object, while paper 2 trains a pair of hands with multi-agent RL. Sensing assumptions also vary. Some papers derive point clouds or poses from RGB-D data. Others use privileged simulator state during training. A full scene reconstruction at deployment is only needed in some approaches.
+
+### Paper 1: *Catch It!* (ICRA 2025)
+
+<figure class="note-figure-single">
+  <img src="/images/notes/dexterous-hand-survey/fig02-catch-it.gif" alt="Catch It uses a mobile base, an arm, and a 16-DoF hand" loading="lazy" />
+  <figcaption>Figure 2. Catch It trains a mobile base, arm, and 16-DoF hand in two stages.</figcaption>
+</figure>
+
+The inset table lists catch success rates by condition. For the real-robot mixed baseline on unseen objects, Catch It reports 72.8% ± 2.6 percentage points (1,112 trials). The rows below it list mug at 47.0% ± 2.9 points (1,182), banana at 11.7% ± 1.8 points (1,200), potted meat can at 75.6% ± 2.5 points (1,093), and foam brick at 63.8% ± 2.8 points (1,119). The inset also lists UniGrasp’s four-object average of 49.5%.
+
+- **Task.** Catch a human-thrown object in midair with a dexterous hand on a mobile robot.
+- **Setting.** The hardware includes an overhead RGB-D camera and a mini PC. The state includes base velocity, the arm's end-effector pose, hand joints, and object position.
+- **Method.** Train the arm and base to track first, then train the hand to catch. The policy uses current and recent robot and object states, including object position and its change between steps, with a catch-gain term for state differences. Paper 2 takes a different approach by explicitly predicting a future catch goal.
+- **Takeaway.** It may be easier to learn interception and hand shaping separately than to ask one large policy to learn them together.
+
+<div class="note-callout">
+  <span class="note-callout__label">My notes</span>
+  <p>I haven't trained much RL myself, but my intuition is that the two stages shrink the action space each policy has to learn over. Get the hand into the right neighborhood first, then adjust the fingers. That seems friendlier to sim-to-real transfer, too.</p>
+</div>
+
+### Paper 2: *Dynamic Handover: Throw and Catch with Bimanual Hands* (CoRL 2023)
+
+<figure class="note-figure-single">
+  <img src="/images/notes/dexterous-hand-survey/fig03-dynamic-handover.gif" alt="Dynamic Handover connects a thrower and catcher through a goal estimator" loading="lazy" />
+  <figcaption>Figure 3. The thrower, catcher, and goal estimator.</figcaption>
+</figure>
+
+- **Task.** Throw with one robotic hand and catch with the other in a fast handover.
+- **Method.** Use MAPPO for multi-agent reinforcement learning. The thrower sees the target goal. The catcher sees a predicted catch goal and the object position.
+- **Takeaway.** The goal estimator explicitly predicts where the object will be and gives that prediction to the catcher. This is the main difference from Catch It's two-stage tracking-and-catching setup.
+
+### Paper 3: *Dynamic Grasping with Reachability and Motion Awareness* (IROS 2021)
+
+<figure class="note-figure-single">
+  <img src="/images/notes/dexterous-hand-survey/fig04-dynamic-grasp-parallel.gif" alt="A parallel-jaw gripper dynamically grasping a moving object" loading="lazy" />
+  <figcaption>Figure 4. Dynamic parallel-jaw grasping with motion prediction, reachability filtering, and a grasp database.</figcaption>
+</figure>
+
+- **Task.** Grasp a moving object with a parallel-jaw gripper.
+- **Method.** Use an RNN to predict the future pose, transform and filter candidates from a grasp database, rank them by reachability, and close the gripper once the graspability check passes.
+- **Takeaway.** Continuous pose estimation, pose prediction, and grasp ranking make for a viable alternative to end-to-end RL.
+
+### Paper 4: *CADGrasp* (NeurIPS 2025)
+
+<figure class="note-figure-single">
+  <img src="/images/notes/dexterous-hand-survey/fig05-cadgrasp.gif" alt="The two-stage CADGrasp approach with IBS as an intermediate representation" loading="lazy" />
+  <figcaption>Figure 5. CADGrasp generates a conditional IBS, then optimizes the hand pose.</figcaption>
+</figure>
+
+- **Task.** Grasp in clutter with a dexterous hand while accounting for contacts and collisions.
+- **Method.** A conditional occupancy diffusion model with a 3D U-Net first generates an **Interaction Bisector Surface (IBS)**. The second stage uses it to constrain optimization of the wrist pose and finger configuration.
+- **Takeaway.** Earlier work by Ruizhen Hu and colleagues used IBS to represent gripper–object interaction ([SIGGRAPH 2022 paper](https://arxiv.org/abs/2204.13998)). CADGrasp learns to predict an IBS from successful grasps and uses it to recover a hand pose.
+
+### Paper 5: *In-Hand Object Rotation via Rapid Motor Adaptation* (CoRL 2022)
+
+<figure class="note-figure-single">
+  <img src="/images/notes/dexterous-hand-survey/fig06-rma-rotation.gif" alt="The RMA system for rotating an object in the hand" loading="lazy" />
+  <figcaption>Figure 6. RMA trains a base policy with privileged information and estimates object properties from joint history.</figcaption>
+</figure>
+
+- **Task.** Rotate and reorient a range of objects in the hand.
+- **Method.** Train a base policy in simulation with privileged information such as object mass and friction. Then train an adaptation module to infer those properties from joint history. Deployment uses only proprioceptive history.
+- **Takeaway.** I like the framework, and its scope is clear. The object has to be in the hand already. There's still a separate grasping problem if the robot can't pick it up.
+
+### Paper 6: *Visual Dexterity: In-Hand Reorientation of Novel and Complex Object Shapes* (Science Robotics)
+
+<figure class="note-figure-single">
+  <img src="/images/notes/dexterous-hand-survey/fig07-visual-dexterity.gif" alt="Visual Dexterity reorients objects in the hand using point clouds" loading="lazy" />
+  <figcaption>Figure 7. Visual Dexterity uses teacher–student learning and point clouds aligned with an SE(3) transform.</figcaption>
+</figure>
+
+- **Task.** Reorient complex shapes that the hand hasn't seen during training.
+- **Method.** Train a teacher with privileged simulator state. A student imitates it using local point clouds aligned by an SE(3) transform, then receives additional fine-tuning with rendered observations before going onto hardware.
+- **Takeaway.** Like CADGrasp, this work makes heavy use of geometry. Here, point-cloud alignment and distillation help the reorientation policy work with real visual observations.
+
+### Paper 7: *Efficient Residual Learning with Mixture-of-Experts for Universal Dexterous Grasping* (ICLR 2025)
+
+<figure class="note-figure-single">
+  <img src="/images/notes/dexterous-hand-survey/fig08-moe-residual-rl.gif" alt="A mixture of base experts with a residual reinforcement learning policy" loading="lazy" />
+  <figcaption>Figure 8. A mixture of experts that use little geometry, combined with residual RL.</figcaption>
+</figure>
+
+- **Task.** Generalize dexterous grasping across objects.
+- **Method.** Train several base experts with limited geometric input and freeze them. A hyper-policy outputs mixture weights $\lambda_t$ and a residual action $a_t^R$:
+
+  $$
+  a_t = a_t^R + \frac{1}{\|\lambda_t\|}\sum_{i=1}^{k}\lambda_{t,i}\,a_{t,i}^{B}
+  $$
+
+- **Takeaway.** The base experts give a coarse action, and residual RL handles the finer adjustments. The reported training time of about 12 hours on a single RTX 4090 is appealing, too.
+
+## Comparing approaches
+
+### 1. What kind of perception makes sense?
+
+<p class="note-table-caption">Figure 9. My qualitative comparison of perception options.</p>
+
+| Approach | What the policy sees | Reconstructs full shape? | Deployment cost | Suitability for dexterous hands |
+| --- | --- | --- | --- | --- |
+| RGB only | Image or visual tokens | No | Lowest | 3/5 |
+| Depth or RGB-D | Depth map | No | Low | 4/5 |
+| Single-view partial point cloud | N × 3 or N × 6 points | No | Low to moderate | 5/5 |
+| Pose, keypoints, or affordances | SE(3) pose, keypoints, or similar | No | Moderate | 4/5 |
+| Shape completion, mesh, or NeRF | Full object geometry | Yes | High | 3/5 |
+
+My rough assessment:
+
+- **RGB only** is the cheapest to deploy, but gives limited information for fine contact.
+- **A partial point cloud from one view** looks like the best compromise between cost and the needs of a dexterous hand.
+- **Shape completion, meshes, or NeRF** can give the richest geometry. Reconstruction cost and latency make deployment harder.
+
+### 2. From sensing to control
+
+<figure class="note-figure-compact">
+  <img src="/images/notes/dexterous-hand-survey/fig10-perception-pipeline.gif" alt="Several paths from camera observations to a control policy or planner" loading="lazy" />
+  <figcaption>Figure 10. Possible routes from RGB observations to a policy or planner.</figcaption>
+</figure>
+
+Some policies use depth or a partial point cloud. Others use keypoints or affordances. Only some of these pipelines need to reconstruct the whole shape.
+
+### 3. Patterns across the papers
+
+<div class="note-layers">
+  <div class="note-layer note-layer--macro">
+    <p class="note-layer__title">Dynamic tasks · Papers 1–3</p>
+    <p>Papers 2 and 3 explicitly predict a future catch location or pose. Paper 1 uses two-stage RL and tracks the current state. They also use different hardware: a dexterous hand, a pair of hands, and a parallel-jaw gripper, respectively.</p>
+  </div>
+  <div class="note-layer note-layer--meso">
+    <p class="note-layer__title">Geometric representations · Papers 4 and 6</p>
+    <p>Both rely on an intermediate geometric representation, either IBS or aligned point clouds. That gives the system more control over contact and collisions at a cost in perception and optimization.</p>
+  </div>
+  <div class="note-layer note-layer--micro">
+    <p class="note-layer__title">Policy design · Papers 5 and 7</p>
+    <p>RMA and mixture-of-experts residual learning ask how to carry what was learned in simulation onto a real system while relying less on privileged information and still generalizing.</p>
+  </div>
+</div>
+
+## A few reservations
+
+A lot of these approaches strike me as complicated, especially those that rely on reconstructing the scene or object. Real robots need low latency because a flying object won't wait for reconstruction to finish. I also want a manageable number of models and hardware I can afford to run, calibrate, and maintain.
+
+I'm unsure about building a world model to recover a full pose and then passing it to a separate execution stage. The overhead seems high. Several papers this year have taken that route, so I may change my mind once I've trained RL systems at scale myself.

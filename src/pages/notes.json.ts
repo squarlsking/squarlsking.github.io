@@ -1,9 +1,11 @@
 import { getNotes } from '../lib/notes';
+import { getLocale } from '../lib/locale';
+import type { APIRoute } from 'astro';
 
 export const prerender = true;
 
-export async function GET() {
-  const notes = await getNotes();
+export const GET: APIRoute = async ({ url }) => {
+  const notes = await getNotes(getLocale(url.pathname));
 
   const payload = notes.map((note) => ({
     id: note.id,
@@ -22,4 +24,4 @@ export async function GET() {
       'Content-Type': 'application/json; charset=utf-8'
     }
   });
-}
+};

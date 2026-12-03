@@ -1,36 +1,44 @@
 ---
+import LanguageSwitch from './LanguageSwitch.astro';
+import { getLocale, localizedPath } from '../lib/locale';
+
 interface Props {
 	current?: 'posts' | 'archive' | 'search' | 'campus';
+	languageSwitch?: boolean;
+	languageHash?: string;
 }
 
-const { current = 'posts' } = Astro.props as Props;
+const { current = 'posts', languageSwitch = true, languageHash = '' } = Astro.props as Props;
+const locale = getLocale(Astro.url.pathname);
+const english = locale === 'en';
 
 const sectionLinks = [
-	{ key: 'posts', label: 'Posts', href: '/posts' },
-	{ key: 'archive', label: 'Archive', href: '/archive' },
-	{ key: 'search', label: 'Search', href: '/search' },
-	{ key: 'campus', label: 'Campus life', href: '/campus-life' }
+	{ key: 'posts', zh: '文章', en: 'Posts', href: '/posts/' },
+	{ key: 'archive', zh: '归档', en: 'Archive', href: '/archive/' },
+	{ key: 'search', zh: '搜索', en: 'Search', href: '/search/' },
+	{ key: 'campus', zh: '校园指南', en: 'Campus Guide', href: '/campus-life/' }
 ] as const;
 ---
 
 <header class="site-header-nav log-site-header sticky top-0 z-30 border-b backdrop-blur-md" style="border-color: var(--log-card-border)">
 	<div class="log-shell log-header-row flex flex-nowrap items-center gap-3 py-3.5 md:gap-4">
-		<nav class="log-primary-nav flex min-w-0 flex-1 flex-nowrap items-center gap-x-0 overflow-x-auto overscroll-x-contain" aria-label="Primary">
-			<a href="/" class="log-brand shrink-0">Yuxuan’s Log</a>
+		<nav class="log-primary-nav flex min-w-0 flex-1 flex-nowrap items-center gap-x-0 overflow-x-auto overscroll-x-contain" aria-label={english ? 'Main navigation' : '主导航'}>
+			<a href={localizedPath(locale, '/')} class="log-brand shrink-0">{english ? 'Yuxuan’s Log' : '宇煊的笔记'}</a>
 			<span class="log-header-sep shrink-0" aria-hidden="true">|</span>
 			{sectionLinks.map((item) => (
-				<a href={item.href} class={`log-nav-link shrink-0 ${current === item.key ? 'is-active' : ''}`}>
-					{item.label}
+				<a href={localizedPath(locale, item.href)} class={`log-nav-link shrink-0 ${current === item.key ? 'is-active' : ''}`}>
+					{item[locale]}
 				</a>
 			))}
 		</nav>
+		{languageSwitch && <LanguageSwitch hash={languageHash} />}
 
 		<button
 			type="button"
 			class="log-theme-toggle shrink-0"
 			data-site-theme-toggle
-			aria-label="Switch color theme"
-			title="Theme"
+			aria-label={english ? 'Switch color theme' : '切换主题'}
+			title={english ? 'Theme' : '主题'}
 		>
 			<svg class="log-theme-icon log-theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
@@ -52,6 +60,7 @@ const sectionLinks = [
 
 		const THEME_KEY = 'site-theme-override';
 		const root = document.documentElement;
+		const english = root.lang === 'en';
 		const mqMobile = window.matchMedia('(max-width: 767px)');
 
 		const getAutoTheme = () => {
@@ -69,11 +78,11 @@ const sectionLinks = [
 				const themeNow = root.getAttribute('data-theme') === 'night' ? 'night' : 'mint';
 				const isMobile = mqMobile.matches;
 				if (themeNow === 'mint') {
-					toggleBtn.setAttribute('aria-label', 'Switch to dark mode');
-					toggleBtn.setAttribute('title', isMobile ? 'Dark' : 'Dark mode');
+					toggleBtn.setAttribute('aria-label', english ? 'Switch to dark mode' : '切换到深色模式');
+					toggleBtn.setAttribute('title', english ? (isMobile ? 'Dark' : 'Dark mode') : '深色模式');
 				} else {
-					toggleBtn.setAttribute('aria-label', 'Switch to light mode');
-					toggleBtn.setAttribute('title', isMobile ? 'Light' : 'Light mode');
+					toggleBtn.setAttribute('aria-label', english ? 'Switch to light mode' : '切换到浅色模式');
+					toggleBtn.setAttribute('title', english ? (isMobile ? 'Light' : 'Light mode') : '浅色模式');
 				}
 			};
 

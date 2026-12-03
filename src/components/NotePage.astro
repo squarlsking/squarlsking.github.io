@@ -1,0 +1,37 @@
+---
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import SiteHeaderNav from './SiteHeaderNav.astro';
+import { formatDate, getLocale } from '../lib/locale';
+import { getNoteEntries, kindLabel, type NoteEntry } from '../lib/notes';
+
+interface Props { note: NoteEntry }
+
+const { note } = Astro.props;
+const locale = getLocale(Astro.url.pathname);
+const english = locale === 'en';
+const alternate = await getNoteEntries(english ? 'zh' : 'en');
+const languageSwitch = alternate.some((entry) => entry.id === note.id);
+const { Content } = await render(note);
+---
+
+<Layout title={`${note.data.title} | ${english ? 'Yuxuan Gu' : '顾宇煊'}`} description={note.data.summary} languageSwitch={languageSwitch}>
+<main class="log-page-bg min-h-screen">
+  <div class="mx-auto w-full max-w-[min(72rem,94vw)] px-4 py-10 md:px-6">
+    <SiteHeaderNav current="posts" languageSwitch={languageSwitch} />
+
+    <article class="glass mt-6 rounded-3xl p-6 md:p-8">
+      <header class="mb-6 border-b border-slate-200/70 pb-5">
+        <p class="mb-2 text-xs font-medium uppercase tracking-[0.12em] text-slate-500">{kindLabel(note.data.kind, locale)}</p>
+        <h1 class="text-3xl font-bold leading-tight text-slate-900">{note.data.title}</h1>
+        <p class="mt-2 text-sm text-slate-600">{note.data.summary}</p>
+        <p class="mt-2 text-xs text-slate-400">{formatDate(note.data.date, locale, 'long')}</p>
+      </header>
+
+      <section class="note-prose">
+        <Content />
+      </section>
+    </article>
+  </div>
+  </main>
+</Layout>

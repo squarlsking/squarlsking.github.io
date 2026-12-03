@@ -1,0 +1,18 @@
+---
+import { getLocale, localizedPath } from '../lib/locale';
+
+const { class: className, hash = '' } = Astro.props;
+const english = getLocale(Astro.url.pathname) === 'en';
+const target = english ? 'zh' : 'en';
+const label = english ? '切换到中文' : 'Switch to English';
+const href = localizedPath(target, Astro.url.pathname) + hash;
+---
+
+<a
+  class:list={['log-language-toggle', className]}
+  href={href}
+  hreflang={english ? 'zh-CN' : 'en'}
+  lang={english ? 'zh-CN' : 'en'}
+  aria-label={label}
+  title={label}
+>{english ? '中文' : 'EN'}</a>

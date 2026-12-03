@@ -1,5 +1,6 @@
 ---
-/** Social links: GitHub, Bilibili, Zhihu, CSDN — stroke icons + word marks where clearer */
+import { getLocale } from '../../lib/locale';
+const english = getLocale(Astro.url.pathname) === 'en';
 ---
 
 <div class="log-social-icons">
@@ -52,18 +53,18 @@
 		class="log-social-icon log-social-icon--word"
 		target="_blank"
 		rel="noreferrer"
-		aria-label="知乎"
-		title="知乎"
+		aria-label={english ? 'Zhihu' : '知乎'}
+		title={english ? 'Zhihu' : '知乎'}
 	>
-		<span class="log-social-icon__word" aria-hidden="true">知乎</span>
+		<span class="log-social-icon__word" aria-hidden="true">{english ? 'Zhihu' : '知乎'}</span>
 	</a>
 	<a
 		href="https://blog.csdn.net/2301_79763311?spm=1000.2115.3001.10640"
 		class="log-social-icon log-social-icon--word"
 		target="_blank"
 		rel="noreferrer"
-		aria-label="CSDN 博客"
-		title="CSDN 博客"
+		aria-label={english ? 'CSDN Blog' : 'CSDN 博客'}
+		title={english ? 'CSDN Blog' : 'CSDN 博客'}
 	>
 		<span class="log-social-icon__word log-social-icon__word--csdn" aria-hidden="true">CSDN</span>
 	</a>

@@ -1,0 +1,90 @@
+---
+title: "Unwritten Rules for Lab Presentations"
+summary: "Lessons from the lab on defining the setting, giving a paper a coherent story, picking useful figures, and presenting in English."
+date: 2026-07-16
+kind: course
+tags: ["PPT", "Research", "Presentation", "Lab"]
+featured: true
+---
+
+A lab talk can go sideways even when you've done plenty of work. Unclear definitions, a hard-to-follow story, or the wrong figure are enough. Here are a few unwritten rules I've picked up, mostly by seeing where things go wrong.
+
+## Define the problem and its boundaries
+
+1. Before explaining anything, define the problem. Say when it comes up, under what conditions it can be solved, and what assumptions you start with. **Make the setting explicit.**
+2. Use terms precisely. Agree on what they mean so that everyone is discussing the same thing.
+
+<div class="note-callout note-callout--warn">
+  <span class="note-callout__label">Warning</span>
+  <p>My advisor has little patience for discussions where people are talking past each other.</p>
+</div>
+
+3. Leave material off the slides if you can't explain it or answer a follow-up about it.
+4. Check the logic at the level of individual details too. Figure 1 shows the kind of mistake to look out for.
+
+<figure class="note-figure-single">
+  <img src="/images/notes/lab-ppt-report-guaitan/fig01-logic-error.png" alt="A slide illustrating a mismatch between a process diagram and its explanation" loading="lazy" />
+  <figcaption>Figure 1. An example slide titled “A Popular Agent Loop Diagram in 2026.” Its subtitle lists prompt design, context management, and harness design. Inside the loop, prompt assembly feeds context management and then the LLM. The LLM can stop or call a tool, whose output feeds back into prompt assembly.</figcaption>
+</figure>
+
+## Give the talk a clear structure
+
+### Show how the papers relate
+
+Start with the work that set the direction, then explain what each later paper changed. Did the task stay the same? What motivated the change, and what insight made the new approach possible?
+
+### Explain a paper at three levels
+
+For every paper you put on a slide, first make sure you know the big-picture what and why.
+
+<div class="note-layers">
+  <div class="note-layer note-layer--macro">
+    <p class="note-layer__title">Big picture · What and why</p>
+    <p>Identify the inputs and outputs. Then explain why the authors approached the problem this way. That's often where the main insight is.</p>
+  </div>
+  <div class="note-layer note-layer--meso">
+    <p class="note-layer__title">Components · What each one does and why</p>
+    <p>For each component, explain its role, its inputs and outputs, and why the authors chose it. A paper presentation should at least get this far, as my senior labmate Jian taught me.</p>
+  </div>
+  <div class="note-layer note-layer--micro">
+    <p class="note-layer__title">Implementation · How it works</p>
+    <p>The math and engineering matter. When presenting someone else's paper, leave out details you can't explain. When presenting your own idea or progress, put those details in.</p>
+  </div>
+</div>
+
+### Presenting your own paper or idea
+
+Start by asking whether the idea addresses the problem you think it does. Explain how it grew out of the paper that prompted it. That connection belongs in the overall story of the talk.
+
+The **how** matters more when you're asking for help. Describe a concrete failure case and explain where you suspect the problem lies.
+
+## Make slides people can read
+
+- **Use diagrams and charts where they explain something better than text.**
+
+<div class="note-callout note-callout--warn">
+  <span class="note-callout__label">Warning</span>
+  <p>Be selective about screenshots. Include one when it adds relevant information you can explain.</p>
+</div>
+
+- **Practice explaining your work and making slides in English.**
+
+## Reference
+
+Thanks to Jian, Xu, and the other senior labmates who helped me learn this. The chat below captures six practical reminders from Leslie about making a good slide.
+
+<figure class="note-figure-compact">
+  <img src="/images/notes/lab-ppt-report-guaitan/fig02-leslie-tips.png" alt="A chat screenshot with six suggestions from Leslie about making presentation slides" loading="lazy" />
+  <figcaption>Leslie’s six reminders about presentation slides.</figcaption>
+</figure>
+
+Leslie’s advice, in English:
+
+1. Make sure you understand the material well enough to explain it confidently.
+2. Give the audience information they can use.
+3. Keep the text to a minimum.
+4. Make the slides clean and consistent.
+5. Use images to make your ideas concrete.
+6. Use English on the slides.
+
+For more on the role of slides and weekly updates in research, see [Reflections on Undergraduate and Graduate Study](/en/notes/undergrad-grad-learning-reflection/).

@@ -1283,6 +1283,34 @@ html.home-entry {
 	min-width: 0;
 }
 
+.log-language-toggle {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	padding-inline: 0.65rem;
+	border: 1px solid var(--log-card-border);
+	border-radius: 999px;
+	color: var(--text-main);
+	font-size: 0.875rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.log-language-toggle:hover,
+.log-language-toggle:focus-visible {
+	border-color: var(--accent-gold);
+}
+
+.home-language-toggle {
+	position: absolute;
+	top: clamp(1rem, 4vw, 2rem);
+	right: clamp(1rem, 5vw, 3rem);
+	z-index: 2;
+}
+
 .log-header-sep {
 	margin: 0 0.45rem 0 0.35rem;
 	color: color-mix(in srgb, var(--text-main), transparent 72%);

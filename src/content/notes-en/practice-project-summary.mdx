@@ -1,0 +1,188 @@
+---
+title: "Project Notes: Eight Corner Heatmaps from a Single RGB Image"
+summary: "Training a network to predict the corners of a DJI camera's 3D bounding box with little or no real data. Notes on physically based rendering, model design, and what went wrong in sim-to-real transfer."
+date: 2026-05-22
+kind: project
+tags: ["Computer Vision", "PBR", "Sim2Real", "Heatmap", "DJI"]
+featured: true
+---
+
+## Overview
+
+For this practice project, I trained a network to predict eight corner heatmaps from a single RGB image using a small amount of labeled real data. Each heatmap corresponds to one corner of the DJI camera's 3D bounding box, projected into 2D and decoded as an image coordinate. I also tried training without real images. In my experiments, that would have required the renders to match the real footage much more closely than I could manage.
+
+<div class="note-figure-pair">
+  <figure>
+    <div class="note-figure-pair__frame">
+      <img src="/images/notes/practice-project-summary/fig01-prediction-1.png" alt="First example of the predicted box around the DJI camera" loading="lazy" />
+    </div>
+    <figcaption>Figure 1. Predicted box in the first example.</figcaption>
+  </figure>
+  <figure>
+    <div class="note-figure-pair__frame">
+      <img src="/images/notes/practice-project-summary/fig02-prediction-2.png" alt="Second example of the predicted box around the DJI camera" loading="lazy" />
+    </div>
+    <figcaption>Figure 2. Predicted box in the second example.</figcaption>
+  </figure>
+</div>
+
+The two biggest challenges were choosing an architecture that could predict the corners reliably and getting the model to transfer from renders to real footage. Here's what I ran into.
+
+## Related work
+
+The initial ideas and much of the physically based rendering (PBR) scripting came from BoxDreamer and HCCEPose, both from ICCV 2025. BoxDreamer informed the heatmaps and top-k corner decoding. I drew on HCCEPose (BF) for Blender rendering, BOP-style data, and the idea of hierarchical coordinate encoding, including the loss that adjusts the balance between coarse and fine predictions.
+
+## Method
+
+### 3.1 From video to heatmaps
+
+<figure class="note-figure-single">
+  <img src="/images/notes/practice-project-summary/fig03-overview.png" alt="Project pipeline from video frames and 3D assets to predicted 2D corners" loading="lazy" />
+  <figcaption>Figure 3. The pipeline from reference footage to corner predictions.</figcaption>
+</figure>
+
+I started by taking frames of the target DJI camera from a video and using Hunyuan AI to generate a 3D asset. I rendered it in Blender under varied viewpoints and lighting. For each render, I projected the 3D bounding-box corners into the image plane and used a Gaussian-like falloff around the target location to give the model a smoother training signal:
+
+$$
+\mathbf{H}(x, y, i) = \exp\left(-\frac{\sqrt{(x - x_i)^2 + (y - y_i)^2}}{2\sigma^2}\right).
+$$
+
+I also added video textures to the camera screens. Crop size, architecture, and the training setup all affected performance. The model predicts one heatmap per corner. I average the coordinates of the 20 highest-scoring pixels in each channel, then connect the resulting eight points in box order.
+
+<figure class="note-figure-single">
+  <img src="/images/notes/practice-project-summary/fig04-prediction-effect.png" alt="The predicted heatmap corners connected into a box" loading="lazy" />
+  <figcaption>Figure 4. The result after decoding and connecting the corners.</figcaption>
+</figure>
+
+### 3.2 Generating the 3D asset and rendering the dataset
+
+I tried two 3D generation models and came away more impressed by what they could do than by how dependable they were. One plan seemed perfect on paper. I would take a video frame, use GPT or a similar image model to generate six views, and hand those views to Hunyuan to reconstruct an accurate DJI camera. Figures 5 and 6 show how that went.
+
+<div class="not-prose my-6 grid gap-4 sm:grid-cols-2">
+  <figure>
+    <img src="/images/notes/practice-project-summary/fig05-six-views.png" alt="Six generated views of the DJI camera" loading="lazy" class="w-full rounded-lg border border-slate-200" />
+    <figcaption class="mt-2 text-center text-sm text-slate-500">Figure 5. Six generated views.</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/notes/practice-project-summary/fig06-generated-model.png" alt="The 3D camera asset generated from the views" loading="lazy" class="w-full rounded-lg border border-slate-200" />
+    <figcaption class="mt-2 text-center text-sm text-slate-500">Figure 6. The resulting 3D asset.</figcaption>
+  </figure>
+</div>
+
+The six images looked roughly right to me, but the views weren't geometrically consistent. When their structures disagreed, the 3D model could get the geometry or the textures wrong.
+
+Generating from one image gave me a more coherent shape, though the texture on the back was wrong. That's a lot to ask of a model that can't see it. I adjusted the texture and scale in Blender and mapped separate videos onto the two screens. The changes looked like they should help. In practice, the gap between renders and footage remained large.
+
+The object’s size in the frame mattered much more. I had assumed I could give the network a wide image and it would learn to handle whatever was in it, including multiple objects. That was asking too much of this model. Tight crops like Figure 8 trained better than wide images like Figure 7, and it helped to keep one object per crop.
+
+<div class="not-prose my-6 grid gap-4 sm:grid-cols-2">
+  <figure>
+    <img src="/images/notes/practice-project-summary/fig07-pbr-raw.jpeg" alt="Original PBR render before cropping" loading="lazy" class="w-full rounded-lg border border-slate-200" />
+    <figcaption class="mt-2 text-center text-sm text-slate-500">Figure 7. An uncropped PBR render.</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/notes/practice-project-summary/fig08-train-visualization.png" alt="A tight training crop with a visualization of the target labels" loading="lazy" class="w-full rounded-lg border border-slate-200" />
+    <figcaption class="mt-2 text-center text-sm text-slate-500">Figure 8. A visualization of the cropped training data.</figcaption>
+  </figure>
+</div>
+
+The crops come in different sizes. My encoder is a frozen, lightweight DINOv2 ViT with a patch size of 14, so the height and width can vary as long as they're multiples of 14.
+
+### 3.3 Model architecture and training
+
+I learned a few things the hard way while choosing the architecture.
+
+- Set a limit on hyperparameter tuning.
+- When the obvious problems are ruled out and performance is still poor, try a more substantial change in depth or attention architecture.
+- Use a shared codebase with one configuration per model. Separate implementations get hard to maintain. Hyperparameter optimization (HPO) and neural architecture search (NAS) can help explore the options.
+
+I started with an RNN decoder. I kept tweaking hyperparameters, adding or removing a layer, and changing the training recipe. (Next time I want to try adding ten layers in one go. I haven't tried that yet.) Switching to an attention decoder helped more than all those tweaks.
+
+<p class="note-table-caption">Table 1. How the architecture changed.</p>
+
+<div class="note-table-wrap">
+  <table>
+    <thead>
+      <tr><th>Version</th><th>Encoder</th><th>Decoder</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>V2–V4</td><td>DINOv2 ViT-S/14</td><td>ResNet upsampling blocks</td><td>Variable input sizes with padding</td></tr>
+      <tr><td>V5 and V9 series</td><td>DINOv2 (Small or Base)</td><td>Token self-attention and unpatchify, as in BoxDreamer</td><td>V9_4 uses ViT-B</td></tr>
+      <tr><td>V10</td><td>U-Net encoder</td><td>U-Net decoder, RGB to eight heatmaps end to end</td><td>CNN comparison using the same data as V9_4, without DINOv2</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<figure class="note-figure-single">
+  <img src="/images/notes/practice-project-summary/fig09-loss-curves.png" alt="Training loss curves for the different architectures" loading="lazy" />
+  <figcaption>Figure 9. Loss curves across architectures. V9_4 is the dark gray curve.</figcaption>
+</figure>
+
+V9_4 became the final version. It did much better on the loss curves and evaluation metrics.
+
+<figure class="note-figure-single">
+  <img src="/images/notes/practice-project-summary/fig10-metrics.png" alt="A comparison of metrics across model variants" loading="lazy" />
+  <figcaption>Figure 10. Metrics for the architectures I tested.</figcaption>
+</figure>
+
+The attention decoder came out ahead on both train and test sets. I'm still trying to understand why the RNN showed passable training results and consistently poor test performance. The U-Net (V10), trained on the same data as V9_4, did reasonably well on front views and struggled on side views. The worst variant used a DINOv2 encoder and a shallow ResNet decoder.
+
+#### 3.3.1 Training strategies
+
+The training recipe made a difference, though the change in architecture mattered more.
+
+For both CNN and Transformer variants, I used Smooth L1 between the predicted and ground-truth heatmaps as $L_{\mathrm{coarse}}$.
+
+In one variant, I used the L1 distance between the decoded and ground-truth corners as an additional $L_{\mathrm{fine}}$ term. A callback adjusted the relative weight $\alpha$ based on the metrics. I didn't see much improvement.
+
+When a prediction occasionally missed a corner, I tried using a mask derived from the ground truth to downweight the background in $L_{\mathrm{coarse}}$. That helped, though some channels developed multiple peaks. I didn't see the same issue with the attention decoder.
+
+<figure class="note-figure-single">
+  <img src="/images/notes/practice-project-summary/fig11-multi-peak.png" alt="Examples of heatmaps with multiple peaks or no clear peak" loading="lazy" />
+  <figcaption>Figure 11. Heatmaps with several peaks or no distinct peak.</figcaption>
+</figure>
+
+### 3.4 Inference
+
+I cropped the input video before passing it to the heatmap model. I tried two ways of getting the crop.
+
+**Option A.** Prompt Grounding DINO to detect the DJI camera, segment it with SAM 2, and crop to the bounding rectangle. The box fluctuated in size, sometimes missed the camera, and occasionally enclosed two targets.
+
+**Option B.** Draw a box by hand on the first frame, propagate the mask through the video with SAM 2 using <code>track_crop_sam2_video.py</code>, and crop each frame from that mask. This was more stable and mostly removed the need for a DINO-based detector at the crop stage.
+
+<div class="not-prose my-6 grid gap-4 sm:grid-cols-2">
+  <figure>
+    <img src="/images/notes/practice-project-summary/fig12-extra-bracelet.png" alt="A crop that also includes a bracelet" loading="lazy" class="w-full rounded-lg border border-slate-200" />
+    <figcaption class="mt-2 text-center text-sm text-slate-500">Figure 12. An unwanted bracelet in the crop.</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/notes/practice-project-summary/fig13-two-targets.png" alt="Two objects inside the same crop" loading="lazy" class="w-full rounded-lg border border-slate-200" />
+    <figcaption class="mt-2 text-center text-sm text-slate-500">Figure 13. Two targets in one crop.</figcaption>
+  </figure>
+</div>
+
+I ended up using Option B. The heatmap network predicts the eight corners from each crop, and I map the coordinates back into the original video.
+
+### 3.5 The sim-to-real gap
+
+I tried blur, rotation, motion blur, video textures on the displays, and QR-code textures. The attention decoder still performed poorly on real front views, though the side views looked better.
+
+<div class="not-prose my-6 grid gap-4 sm:grid-cols-2">
+  <figure>
+    <img src="/images/notes/practice-project-summary/fig14-front-prediction.png" alt="Predicted corners on a real front view" loading="lazy" class="w-full rounded-lg border border-slate-200" />
+    <figcaption class="mt-2 text-center text-sm text-slate-500">Figure 14. Front-view prediction.</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/notes/practice-project-summary/fig15-side-prediction.png" alt="Predicted corners on a real side view" loading="lazy" class="w-full rounded-lg border border-slate-200" />
+    <figcaption class="mt-2 text-center text-sm text-slate-500">Figure 15. Side-view prediction.</figcaption>
+  </figure>
+</div>
+
+Hand-labeling a few real frames got me to a result I could use. Out of curiosity, I trained another model on just those labeled frames and compared it with one trained on both those frames and the renders. The real-only model made surprisingly plausible predictions. That was almost painful after all the work I'd put into PBR. The mixed dataset still did better, so the renders were pulling their weight after all.
+
+I could look at the training image in Figure 16 and immediately see how it related to the front view in Figure 14. Expecting the model to make the same leap was a little presumptuous.
+
+<figure class="note-figure-compact">
+  <img src="/images/notes/practice-project-summary/fig16-train-data.jpeg" alt="One of the images used to train the corner heatmap network" loading="lazy" />
+  <figcaption>Figure 16. A training image.</figcaption>
+</figure>

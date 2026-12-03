@@ -1,0 +1,64 @@
+---
+title: "What I Learned from Four Versions of a Paper Teaser"
+summary: "From an AI-generated sketch to figures built from experiments, four drafts taught me what to show up front and what to leave for the rest of the paper."
+date: 2026-10-11
+kind: course
+tags: ["Teaser", "Research", "Presentation", "Reflection"]
+featured: true
+---
+
+I recently went through several drafts of a teaser figure for a paper. I started with an AI-generated sketch, rebuilt it with material from our experiments, and revised it again after feedback from a senior labmate and my advisor. The biggest lesson was how easy it is to fit more into a figure than a reader can take in. Before deciding what goes in, I need to know what I want someone to remember after looking at it.
+
+## What the teaser needs to get across
+
+A teaser is usually the opening figure in a paper. For this project, I wanted it to make one specific problem clear. An existing grasping policy fails on some objects, and we want to learn from those failures to improve it. The figure needs to show what goes wrong, what improves, and why that comparison motivates the work.
+
+The first time someone sees the figure, they won't know the method yet. If they have to decode unfamiliar terms and squint at dozens of thumbnails before they can tell what the paper is about, the teaser is giving them too much work.
+
+## Four versions of the figure
+
+### V1 Using an AI sketch to try out the idea
+
+The first version was entirely AI-generated. I put the semantic scenes, the existing policy's successes and failures, the policy update, and the resulting grasps in a single figure. It gave me a layout to work with and made the before-and-after comparison visible.
+
+<figure class="note-figure-single">
+  <img src="/images/notes/teaser-making-reflection/fig01-ai-concept.png" alt="An AI-generated sketch showing scenes, initial grasp outcomes, a policy update, and imagined results after the update" width="1422" height="474" loading="lazy" />
+  <figcaption>Figure 1. The AI-generated concept sketch.</figcaption>
+</figure>
+
+In hindsight, this version was useful for talking through the composition. The generated grasp images could only illustrate the idea. I needed to replace them with actual examples and check that the labels matched what happened in each one.
+
+### V2 Rebuilding the layout with experimental results
+
+I kept roughly the same layout and swapped in images from the experiments. The figure was now closer to the work itself, but it still looked like a collage. The scene cards on the left, the two result panels, and the mark in the middle didn't look as though they belonged together.
+
+<figure class="note-figure-single">
+  <img src="/images/notes/teaser-making-reflection/fig02-experiment-layout.png" alt="The original layout rebuilt with experimental grasp images before and after an EvoDexPolicy update" width="2402" height="793" loading="lazy" />
+  <figcaption>Figure 2. The same layout, rebuilt with experimental results.</figcaption>
+</figure>
+
+### V3 Adding more results made the figure crowded
+
+A senior labmate felt the figure needed more visual impact, so I reworked the layout and added more examples. I kept the original before-and-after comparison across the top and put examples from other grasping policies below it to show the improvement more fully.
+
+<figure class="note-figure-single">
+  <img src="/images/notes/teaser-making-reflection/fig03-dense-results.png" alt="The main before-and-after comparison above additional ResDex and UniverDex grasping results" width="1578" height="866" loading="lazy" />
+  <figcaption>Figure 3. The draft with additional sets of grasping results.</figcaption>
+</figure>
+
+My advisor pointed out that the results were packed too tightly and that “open-vocabulary” on the far left was hard to make sense of. I'd added evidence without giving readers a clear path through it. The scene cards alone left them guessing what “open-vocabulary” meant for this task and how it related to the grasps that followed.
+
+### V4 Making the comparison easier to follow
+
+For the final version, I kept the before-and-after comparison and removed the dense sets of results from the bottom. The center highlights failure-driven self-improvement. Along the bottom, desk, bathroom, and kitchen scenes and their grasp examples show where we hope to take the work.
+
+<figure class="note-figure-single">
+  <img src="/images/notes/teaser-making-reflection/fig04-final-teaser.png" alt="Grasp outcomes before and after policy improvement, with example desktop, bathroom, and kitchen objects below" width="1836" height="601" loading="lazy" />
+  <figcaption>Figure 4. The policy comparison takes center stage, with the application goal below it.</figcaption>
+</figure>
+
+## What I took from the feedback
+
+The comment about crowding made me realize that choosing representative results is part of designing the teaser. When several examples make the same point, I'd keep the one that's easiest to read. The experiment section has room for more objects, more policies, and the full comparison.
+
+The confusion around “open-vocabulary” reminded me that the figure or its caption has to give a technical term a concrete meaning. The same applies to the pipeline. The methods figure can explain it in full. In the teaser, I'd show only the part of the mechanism a reader needs to make sense of the results.

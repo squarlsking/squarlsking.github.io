@@ -2,19 +2,23 @@
 import '../styles/tailwind.css';
 import '../styles/global.css';
 import 'katex/dist/katex.min.css';
+import { getLocale, localizedPath } from '../lib/locale';
 
 interface Props {
 	title?: string;
 	description?: string;
 	bodyClass?: string;
 	htmlClass?: string;
+	languageSwitch?: boolean;
 }
 
+const english = getLocale(Astro.url.pathname) === 'en';
 const {
-	title = '顾宇煊 | Personal Site',
-	description = '要好好学数学的计算机本科生',
+	title = english ? 'Yuxuan Gu | Personal Site' : '顾宇煊 | 个人主页',
+	description = english ? 'A computer science undergraduate studying math.' : '要好好学数学的计算机本科生',
 	bodyClass = '',
-	htmlClass = ''
+	htmlClass = '',
+	languageSwitch = true
 } = Astro.props as Props;
 
 const bodyClassList = ['min-h-screen', 'antialiased', bodyClass].filter(Boolean).join(' ');
@@ -22,7 +26,7 @@ const htmlClassList = [htmlClass].filter(Boolean).join(' ');
 ---
 
 <!doctype html>
-<html lang="zh-CN" class={htmlClassList || undefined}>
+<html lang={english ? 'en' : 'zh-CN'} class={htmlClassList || undefined}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -30,6 +34,9 @@ const htmlClassList = [htmlClass].filter(Boolean).join(' ');
 		<link rel="apple-touch-icon" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
+		{languageSwitch && (['zh', 'en'] as const).map((locale) => (
+			<link rel="alternate" hreflang={locale === 'zh' ? 'zh-CN' : 'en'} href={new URL(localizedPath(locale, Astro.url.pathname), Astro.site ?? Astro.url).href} />
+		))}
 		<script is:inline>
 			(() => {
 				const key = 'site-theme-override';

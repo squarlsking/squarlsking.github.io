@@ -3,18 +3,21 @@ import Layout from '../layouts/Layout.astro';
 import SiteHeaderNav from '../components/SiteHeaderNav.astro';
 import PostCard from '../components/log/PostCard.astro';
 import { getNotes } from '../lib/notes';
+import { getLocale, localizedPath } from '../lib/locale';
 
-const notes = await getNotes();
+const locale = getLocale(Astro.url.pathname);
+const english = locale === 'en';
+const notes = await getNotes(locale);
 ---
 
-<Layout title="Posts | Yuxuan Gu" description="Learning notes, paper memos, and life fragments in one place.">
+<Layout title={english ? 'Posts | Yuxuan Gu' : '文章 | 顾宇煊'} description={english ? 'Study notes, paper readings, and reflections.' : '学习笔记、论文阅读与个人感想。'}>
 	<main class="log-page-bg min-h-screen">
 		<div class="log-shell py-10">
 			<SiteHeaderNav current="posts" />
 
 			<header class="log-page-head">
-				<h1 class="log-page-title">Posts</h1>
-				<p class="log-page-desc">All entries, newest first.</p>
+				<h1 class="log-page-title">{english ? 'Posts' : '文章'}</h1>
+				<p class="log-page-desc">{english ? 'All posts, newest first.' : '全部文章，按发布时间倒序排列。'}</p>
 			</header>
 
 			{notes.length > 0 ? (
@@ -25,7 +28,7 @@ const notes = await getNotes();
 				</div>
 			) : (
 				<p class="log-page-desc">
-					No posts yet. See <a href="/campus-life">Campus life</a> for course notes and TA tools.
+					{english ? 'No posts yet. For course notes and TA tools, see the ' : '还没有文章。课程资料和助教工具见'}<a href={localizedPath(locale, '/campus-life/')}>{english ? 'Campus Guide' : '校园指南'}</a>{english ? '.' : '。'}
 				</p>
 			)}
 		</div>

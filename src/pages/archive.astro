@@ -3,18 +3,21 @@ import Layout from '../layouts/Layout.astro';
 import SiteHeaderNav from '../components/SiteHeaderNav.astro';
 import PostCard from '../components/log/PostCard.astro';
 import { getNotesByYear } from '../lib/notes';
+import { getLocale } from '../lib/locale';
 
-const yearGroups = await getNotesByYear();
+const locale = getLocale(Astro.url.pathname);
+const english = locale === 'en';
+const yearGroups = await getNotesByYear(locale);
 ---
 
-<Layout title="Archive | Yuxuan Gu" description="All posts grouped by year.">
+<Layout title={english ? 'Archive | Yuxuan Gu' : '归档 | 顾宇煊'} description={english ? 'All posts grouped by year.' : '按年份整理的文章归档。'}>
 	<main class="log-page-bg min-h-screen">
 		<div class="log-shell py-10">
 			<SiteHeaderNav current="archive" />
 
 			<header class="log-page-head">
-				<h1 class="log-page-title">Archive</h1>
-				<p class="log-page-desc">Chronological archive by year.</p>
+				<h1 class="log-page-title">{english ? 'Archive' : '归档'}</h1>
+				<p class="log-page-desc">{english ? 'Browse posts by year.' : '按年份浏览文章。'}</p>
 			</header>
 
 			<div class="log-archive">
